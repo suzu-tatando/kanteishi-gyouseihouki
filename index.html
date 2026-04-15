@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0f18">
+<title>不動産鑑定士 行政法規 一問一答</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%9B%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f18;--card:#161926;--card2:#1e2235;
+  --accent:#5b8ff9;--correct:#3dd68c;--wrong:#f76c6c;
+  --text:#e8eaf0;--muted:#6b7190;--border:#252a42;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{overscroll-behavior:none;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding-bottom:env(safe-area-inset-bottom);}
+
+/* COMMON */
+.screen{width:100%;max-width:560px;padding:24px 16px;display:none;flex-direction:column;gap:16px;}
+.screen.active{display:flex;}
+.app-title{font-family:'Shippori Mincho',serif;font-size:20px;letter-spacing:.08em;text-align:center;}
+.app-sub{font-size:12px;color:var(--muted);letter-spacing:.05em;text-align:center;margin-top:4px;}
+.section-title{font-size:12px;color:var(--muted);letter-spacing:.1em;margin:8px 4px 4px;}
+
+/* SUBJECT LIST */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;transition:border-color .2s,background .2s;display:flex;align-items:center;gap:12px;}
+.card:active{transform:scale(.98);}
+.card:hover{border-color:var(--accent);background:var(--card2);}
+.card-icon{font-size:24px;flex-shrink:0;width:32px;text-align:center;}
+.card-body{flex:1;min-width:0;}
+.card-name{font-family:'Shippori Mincho',serif;font-size:14px;font-weight:700;line-height:1.5;}
+.card-meta{font-size:11px;color:var(--muted);margin-top:3px;}
+.card-arrow{color:var(--muted);font-size:18px;flex-shrink:0;}
+.card-all{background:linear-gradient(135deg,#1e2a50,#1e3040);border:1px solid #3a5080;}
+.card-all .card-name{color:#8abcff;}
+
+.subject-group{display:flex;flex-direction:column;gap:8px;}
+
+/* BACK */
+.back-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:12px;padding:6px 12px;cursor:pointer;font-family:inherit;}
+.back-btn:active{background:var(--card);}
+.top-row{display:flex;align-items:center;gap:10px;}
+.top-title{flex:1;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* QUIZ OPTIONS PANEL */
+.option-panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.option-title{font-size:12px;color:var(--muted);letter-spacing:.05em;}
+.option-row{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{padding:8px 14px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;}
+.chip.active{border-color:var(--accent);color:var(--accent);background:rgba(91,143,249,.1);}
+.chip:active{transform:scale(.96);}
+.start-btn{padding:14px;background:var(--accent);color:white;border:none;border-radius:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+.start-btn:active{opacity:.85;}
+
+/* QUIZ SCREEN */
+.header{padding:12px 16px 10px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--border);width:100%;max-width:560px;}
+.header-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.counter{font-size:12px;color:var(--muted);}
+.counter span{color:var(--accent);font-weight:700;}
+.progress-wrap{height:3px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),#8ab4ff);border-radius:3px;transition:width .4s;}
+.score-row{display:flex;gap:6px;}
+.pill{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px;border-radius:8px;font-size:11px;font-weight:500;}
+.pill-c{background:rgba(61,214,140,.1);color:var(--correct);border:1px solid rgba(61,214,140,.2);}
+.pill-w{background:rgba(247,108,108,.1);color:var(--wrong);border:1px solid rgba(247,108,108,.2);}
+.pill-r{background:rgba(255,255,255,.04);color:var(--muted);border:1px solid var(--border);}
+
+.main{padding:14px 16px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;}
+.theme-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.04em;background:rgba(91,143,249,.14);color:#7aaeff;border:1px solid rgba(91,143,249,.22);}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;animation:slideIn .3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.q-top{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.q-num{font-size:10px;color:var(--muted);}
+.q-text{font-size:15px;line-height:1.85;color:var(--text);word-break:break-all;}
+.q-year{margin-top:10px;font-size:10px;color:var(--muted);}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn{padding:18px 12px;border:2px solid;border-radius:14px;font-family:inherit;font-size:22px;font-weight:700;cursor:pointer;transition:transform .1s;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;}
+.btn:active{transform:scale(.94);}
+.btn .sub{font-size:10px;font-weight:400;opacity:.7;}
+.btn-maru{background:rgba(61,214,140,.1);color:var(--correct);border-color:rgba(61,214,140,.3);}
+.btn-batsu{background:rgba(247,108,108,.1);color:var(--wrong);border-color:rgba(247,108,108,.3);}
+.btn-maru:hover{background:rgba(61,214,140,.2);}
+.btn-batsu:hover{background:rgba(247,108,108,.2);}
+
+.result-card{border-radius:14px;padding:16px;display:none;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.result-card.correct-res{background:rgba(61,214,140,.07);border:1px solid rgba(61,214,140,.25);}
+.result-card.wrong-res{background:rgba(247,108,108,.07);border:1px solid rgba(247,108,108,.25);}
+.result-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.result-icon{font-size:20px;}
+.result-label{font-size:14px;font-weight:700;}
+.correct-res .result-label{color:var(--correct);}
+.wrong-res .result-label{color:var(--wrong);}
+.ans-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:8px;}
+.ans-maru{background:rgba(61,214,140,.18);color:var(--correct);}
+.ans-batsu{background:rgba(247,108,108,.18);color:var(--wrong);}
+.exp{font-size:13px;line-height:1.8;color:#9ba4c0;word-break:break-all;}
+.next-btn{width:100%;padding:16px;background:var(--accent);color:white;border:none;border-radius:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;display:none;transition:opacity .15s;}
+.next-btn:active{opacity:.8;}
+
+/* FINISH */
+.fin-emoji{font-size:56px;text-align:center;}
+.fin-title{font-family:'Shippori Mincho',serif;font-size:18px;text-align:center;}
+.fin-score{font-size:48px;font-weight:700;color:var(--accent);text-align:center;}
+.fin-score span{font-size:14px;color:var(--muted);}
+.fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fin-stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;}
+.fin-stat-num{font-size:24px;font-weight:700;}
+.fin-stat-label{font-size:11px;color:var(--muted);margin-top:2px;}
+.fin-stat.c .fin-stat-num{color:var(--correct);}
+.fin-stat.w .fin-stat-num{color:var(--wrong);}
+.fin-btn-row{display:flex;flex-direction:column;gap:8px;}
+.btn-primary{padding:14px;background:var(--accent);color:white;border:none;border-radius:14px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-secondary{padding:13px;background:rgba(247,108,108,.12);color:var(--wrong);border:1px solid rgba(247,108,108,.25);border-radius:14px;font-family:inherit;font-size:13px;cursor:pointer;}
+.btn-outline{padding:12px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:14px;font-family:inherit;font-size:13px;cursor:pointer;}
+
+@media (max-width:360px){
+  .q-text{font-size:14px;}
+  .btn{padding:16px 10px;font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SUBJECT (HOME) -->
+<div id="screen-home" class="screen active">
+  <div>
+    <div class="app-title">🏛️ 不動産鑑定士 行政法規</div>
+    <div class="app-sub">一問一答 演習</div>
+  </div>
+  <div class="section-title">科目を選択</div>
+  <div id="subject-list" class="subject-group"></div>
+  <div class="section-title">全科目</div>
+  <div class="card card-all" onclick="openSubject('ALL_SUBJECTS')">
+    <div class="card-icon">🎯</div>
+    <div class="card-body">
+      <div class="card-name">全科目から出題</div>
+      <div class="card-meta" id="all-meta"></div>
+    </div>
+    <div class="card-arrow">›</div>
+  </div>
+</div>
+
+<!-- THEME SELECTION -->
+<div id="screen-theme" class="screen">
+  <div class="top-row">
+    <button class="back-btn" onclick="showScreen('home')">← 科目</button>
+    <div class="top-title" id="theme-title"></div>
+  </div>
+  <div class="section-title">テーマを選択</div>
+  <div id="theme-list" class="subject-group"></div>
+</div>
+
+<!-- QUIZ SETUP -->
+<div id="screen-setup" class="screen">
+  <div class="top-row">
+    <button class="back-btn" id="setup-back">← 戻る</button>
+    <div class="top-title" id="setup-title"></div>
+  </div>
+  <div class="option-panel">
+    <div class="option-title">出題順</div>
+    <div class="option-row">
+      <button class="chip active" data-opt="order" data-val="random">🔀 ランダム</button>
+      <button class="chip" data-opt="order" data-val="sequential">📖 順番通り</button>
+    </div>
+  </div>
+  <div class="option-panel">
+    <div class="option-title">出題数</div>
+    <div class="option-row" id="count-chips">
+      <button class="chip" data-opt="count" data-val="10">10問</button>
+      <button class="chip" data-opt="count" data-val="20">20問</button>
+      <button class="chip" data-opt="count" data-val="50">50問</button>
+      <button class="chip active" data-opt="count" data-val="all">全問</button>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">▶ スタート</button>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen" style="padding:0;">
+  <div class="header">
+    <div class="header-top">
+      <button class="back-btn" onclick="confirmExitQuiz()">← 中断</button>
+      <div class="counter"><span id="cur">1</span> / <span id="total">1</span></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress"></div></div>
+    <div class="score-row">
+      <div class="pill pill-c">○ <span id="sc">0</span></div>
+      <div class="pill pill-w">× <span id="sw">0</span></div>
+      <div class="pill pill-r">残 <span id="sr">0</span></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="q-card">
+      <div class="q-top"><span class="theme-badge" id="q-badge"></span><span class="q-num" id="q-num"></span></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-year" id="q-year"></div>
+    </div>
+    <div class="btn-row" id="btn-row">
+      <button class="btn btn-maru" onclick="answer(true)">○<span class="sub">正しい</span></button>
+      <button class="btn btn-batsu" onclick="answer(false)">×<span class="sub">誤り</span></button>
+    </div>
+    <div class="result-card" id="result-card">
+      <div class="result-head"><div class="result-icon" id="res-icon"></div><div class="result-label" id="res-label"></div></div>
+      <div class="ans-badge" id="ans-badge"></div>
+      <div class="exp" id="exp"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">次の問題へ →</button>
+  </div>
+</div>
+
+<!-- FINISH -->
+<div id="screen-finish" class="screen">
+  <div class="fin-emoji" id="fin-emoji">🎉</div>
+  <div class="fin-title">お疲れさまでした</div>
+  <div class="fin-score" id="fin-score">0<span> / 0</span></div>
+  <div class="fin-grid">
+    <div class="fin-stat c"><div class="fin-stat-num" id="fs-c">0</div><div class="fin-stat-label">正解</div></div>
+    <div class="fin-stat w"><div class="fin-stat-num" id="fs-w">0</div><div class="fin-stat-label">不正解</div></div>
+  </div>
+  <div class="fin-btn-row">
+    <button class="btn-primary" onclick="restartSame()">もう一度（同じ範囲）</button>
+    <button class="btn-secondary" id="review-btn" onclick="reviewWrong()">❌ 間違えた問題だけ復習</button>
+    <button class="btn-outline" onclick="showScreen('home')">科目選択に戻る</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+
+// =============== STATE ===============
+const state = {
+  currentSubject: null,      // subjectId or 'ALL_SUBJECTS'
+  currentThemeKey: null,     // themeKey or 'ALL_THEMES'
+  setup: {order:'random', count:'all'},
+  pool: [],                  // [{q, a, y, exp, subjectId, themeKey, themeName}]
+  queue: [],
+  idx: 0,
+  correct: 0,
+  wrong: 0,
+  wrongList: [],
+  lastMode: null,            // {subject, theme, count, order}
+};
+
+// =============== UTIL ===============
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function totalInSubject(subjectId){
+  return QUIZ_DATA[subjectId].themes.reduce((s,t)=>s+t.questions.length,0);
+}
+
+function totalAll(){
+  return Object.keys(QUIZ_DATA).reduce((s,sid)=>s+totalInSubject(sid),0);
+}
+
+function flatSubject(subjectId){
+  const out=[];
+  const sub=QUIZ_DATA[subjectId];
+  for(const t of sub.themes){
+    for(const q of t.questions){
+      out.push({...q, subjectId, subjectTitle:sub.title, themeKey:t.themeKey, themeName:t.name, themeIcon:t.icon});
+    }
+  }
+  return out;
+}
+
+function flatAllSubjects(){
+  const out=[];
+  for(const sid of Object.keys(QUIZ_DATA)) out.push(...flatSubject(sid));
+  return out;
+}
+
+// =============== HOME ===============
+function renderHome(){
+  const list=document.getElementById('subject-list');
+  list.innerHTML='';
+  for(const sid of Object.keys(QUIZ_DATA)){
+    const sub=QUIZ_DATA[sid];
+    const cnt=totalInSubject(sid);
+    const shortTitle=sub.title.replace(/^宅建\s*一問一答\s*[-─]\s*/,'').replace(/^宅建\s+/,'').replace(/（完全版）/,'');
+    const card=document.createElement('div');
+    card.className='card';
+    card.onclick=()=>openSubject(sid);
+    card.innerHTML=`
+      <div class="card-icon">📘</div>
+      <div class="card-body">
+        <div class="card-name">${escapeHtml(shortTitle)}</div>
+        <div class="card-meta">${sub.themes.length} テーマ / ${cnt} 問</div>
+      </div>
+      <div class="card-arrow">›</div>`;
+    list.appendChild(card);
+  }
+  document.getElementById('all-meta').textContent = `${Object.keys(QUIZ_DATA).length} 科目 / ${totalAll()} 問`;
+}
+
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+// =============== THEME ===============
+function openSubject(subjectId){
+  state.currentSubject=subjectId;
+  if(subjectId==='ALL_SUBJECTS'){
+    // skip theme list, go direct to setup
+    state.currentThemeKey='ALL_THEMES';
+    document.getElementById('setup-title').textContent='全科目 / 全テーマ';
+    document.getElementById('setup-back').onclick=()=>showScreen('home');
+    showScreen('setup');
+    return;
+  }
+  const sub=QUIZ_DATA[subjectId];
+  document.getElementById('theme-title').textContent=sub.title.replace(/^宅建\s*一問一答\s*[-─]\s*/,'').replace(/^宅建\s+/,'').replace(/（完全版）/,'');
+  const list=document.getElementById('theme-list');
+  list.innerHTML='';
+  // "ALL THEMES" card
+  const all=document.createElement('div');
+  all.className='card card-all';
+  all.onclick=()=>openTheme('ALL_THEMES');
+  all.innerHTML=`
+    <div class="card-icon">🎯</div>
+    <div class="card-body">
+      <div class="card-name">全テーマ混合</div>
+      <div class="card-meta">${totalInSubject(subjectId)} 問</div>
+    </div>
+    <div class="card-arrow">›</div>`;
+  list.appendChild(all);
+  for(const t of sub.themes){
+    const c=document.createElement('div');
+    c.className='card';
+    c.onclick=()=>openTheme(t.themeKey);
+    c.innerHTML=`
+      <div class="card-icon">${t.icon||'📑'}</div>
+      <div class="card-body">
+        <div class="card-name">${escapeHtml(t.name)}</div>
+        <div class="card-meta">${t.questions.length} 問</div>
+      </div>
+      <div class="card-arrow">›</div>`;
+    list.appendChild(c);
+  }
+  showScreen('theme');
+}
+
+function openTheme(themeKey){
+  state.currentThemeKey=themeKey;
+  const sub=QUIZ_DATA[state.currentSubject];
+  let label;
+  if(themeKey==='ALL_THEMES'){label=sub.title.replace(/^宅建\s*一問一答\s*[-─]\s*/,'').replace(/^宅建\s+/,'').replace(/（完全版）/,'')+' / 全テーマ';}
+  else{const t=sub.themes.find(x=>x.themeKey===themeKey);label=t.name;}
+  document.getElementById('setup-title').textContent=label;
+  document.getElementById('setup-back').onclick=()=>showScreen('theme');
+  showScreen('setup');
+}
+
+// =============== SETUP ===============
+document.querySelectorAll('.option-panel').forEach(panel=>{
+  panel.addEventListener('click',e=>{
+    const btn=e.target.closest('.chip');
+    if(!btn) return;
+    const opt=btn.dataset.opt, val=btn.dataset.val;
+    state.setup[opt]=val;
+    panel.querySelectorAll(`[data-opt="${opt}"]`).forEach(b=>b.classList.toggle('active',b.dataset.val===val));
+  });
+});
+
+// =============== QUIZ ===============
+function startQuiz(){
+  let pool;
+  if(state.currentSubject==='ALL_SUBJECTS'){
+    pool=flatAllSubjects();
+  }else{
+    const all=flatSubject(state.currentSubject);
+    pool = state.currentThemeKey==='ALL_THEMES' ? all : all.filter(x=>x.themeKey===state.currentThemeKey);
+  }
+  if(pool.length===0) return;
+
+  if(state.setup.order==='random') pool=shuffle(pool);
+  if(state.setup.count!=='all'){
+    const n=parseInt(state.setup.count,10);
+    pool=pool.slice(0,n);
+  }
+
+  state.pool=pool;
+  state.queue=pool;
+  state.idx=0;state.correct=0;state.wrong=0;state.wrongList=[];
+  state.lastMode={subject:state.currentSubject,theme:state.currentThemeKey,order:state.setup.order,count:state.setup.count};
+  renderQ();
+  showScreen('quiz');
+}
+
+function renderQ(){
+  const q=state.queue[state.idx];
+  document.getElementById('cur').textContent=state.idx+1;
+  document.getElementById('total').textContent=state.queue.length;
+  document.getElementById('sc').textContent=state.correct;
+  document.getElementById('sw').textContent=state.wrong;
+  document.getElementById('sr').textContent=state.queue.length-state.idx;
+  document.getElementById('progress').style.width=((state.idx)/state.queue.length*100)+'%';
+
+  document.getElementById('q-badge').textContent=`${q.themeIcon||''} ${q.themeName}`;
+  document.getElementById('q-num').textContent=`Q.${state.idx+1}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-year').textContent=q.y?`出題: ${q.y}`:'';
+
+  document.getElementById('btn-row').style.display='grid';
+  document.getElementById('result-card').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+  window.scrollTo(0,0);
+}
+
+function answer(user){
+  const q=state.queue[state.idx];
+  const correct = user===q.a;
+  if(correct) state.correct++; else {state.wrong++; state.wrongList.push(q);}
+
+  document.getElementById('btn-row').style.display='none';
+  const card=document.getElementById('result-card');
+  card.className='result-card '+(correct?'correct-res':'wrong-res');
+  card.style.display='block';
+  document.getElementById('res-icon').textContent=correct?'✅':'❌';
+  document.getElementById('res-label').textContent=correct?'正解':'不正解';
+  const ans=document.getElementById('ans-badge');
+  ans.className='ans-badge '+(q.a?'ans-maru':'ans-batsu');
+  ans.textContent='正解: '+(q.a?'○ 正しい':'× 誤り');
+  document.getElementById('exp').textContent=q.exp||'';
+  document.getElementById('next-btn').style.display='block';
+
+  document.getElementById('progress').style.width=((state.idx+1)/state.queue.length*100)+'%';
+  document.getElementById('sc').textContent=state.correct;
+  document.getElementById('sw').textContent=state.wrong;
+}
+
+function nextQ(){
+  state.idx++;
+  if(state.idx>=state.queue.length){ finish(); return; }
+  renderQ();
+}
+
+function finish(){
+  const total=state.queue.length;
+  document.getElementById('fin-score').innerHTML=`${state.correct}<span> / ${total}</span>`;
+  document.getElementById('fs-c').textContent=state.correct;
+  document.getElementById('fs-w').textContent=state.wrong;
+  const pct=total?state.correct/total:0;
+  document.getElementById('fin-emoji').textContent = pct>=0.9?'🏆':pct>=0.7?'🎉':pct>=0.5?'👍':'💪';
+  document.getElementById('review-btn').style.display=state.wrongList.length>0?'block':'none';
+  showScreen('finish');
+}
+
+function restartSame(){
+  const mode=state.lastMode;
+  state.currentSubject=mode.subject;
+  state.currentThemeKey=mode.theme;
+  state.setup.order=mode.order;
+  state.setup.count=mode.count;
+  startQuiz();
+}
+
+function reviewWrong(){
+  if(state.wrongList.length===0) return;
+  state.queue=shuffle(state.wrongList);
+  state.pool=state.queue;
+  state.idx=0;state.correct=0;state.wrong=0;state.wrongList=[];
+  renderQ();
+  showScreen('quiz');
+}
+
+function confirmExitQuiz(){
+  if(state.idx>0 && state.idx<state.queue.length){
+    if(!confirm('演習を中断して戻りますか？進捗は保存されません。')) return;
+  }
+  showScreen('home');
+}
+
+// INIT
+renderHome();
+</script>
+</body>
+</html>
